@@ -99,6 +99,21 @@ class ACLBD extends ACLBase{
      */
     public function getCodRole(string $nombre):int|false
     {
+        
+        if (!$this->_hayConeccion)
+            return false;
+            
+        $nombre=mb_strtolower($nombre);
+        $nombre=$this->_sqli->escape_string(mb_substr($nombre,0,30));
+            
+        $consulta = "SELECT cod_acl_role FROM acl_roles ".
+                    "        WHERE nombre = '$nombre'";
+        
+        $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+        return (is_null($resul)? false : intval($resul["cod_acl_role"]));
+
+
     }
 
     /**
@@ -163,6 +178,19 @@ class ACLBD extends ACLBase{
     function getPermisoRole(int $codRole, int $numero):bool
     {
              
+        if (!$this->_hayConeccion)
+            return false;
+
+        if ($this->existeRole($codRole)=== false)
+            return false;    
+
+        $resul = $this->getPermisosRole($codRole);
+
+        if ($resul===false || $numero<1 || $numero>10)
+            return false;
+
+        return $resul[$numero];
+
     }
 
     /**
@@ -187,7 +215,7 @@ class ACLBD extends ACLBase{
         if ($this->existeUsuario($nick))    
             return false;
 		
-         $nombre=$this->_sqli->escape_string(mb_substr($nombre,0,50));
+        $nombre=$this->_sqli->escape_string(mb_substr($nombre,0,50));
         $nick=$this->_sqli->escape_string(mb_substr($nick,0,50));
         
         //usando md5
@@ -237,6 +265,19 @@ class ACLBD extends ACLBase{
     function existeCodUsuario(int $codUsuario):bool
     {
 
+        if (!$this->_hayConeccion)
+            return false;
+            
+        
+        $consulta = "SELECT * from acl_usuarios ".
+                    "      where cod_acl_usuario = $codUsuario";
+
+        $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+        if(is_null($resul))
+            return false;
+
+        return true;
         
     }
 
@@ -265,7 +306,23 @@ class ACLBD extends ACLBase{
      */
     function esValido(string $nick, string $contrasena):bool
     {
- 
+
+        if (!$this->_hayConeccion)
+            return false;
+            
+        $nick=mb_strtolower($nick);
+        $nick=$this->_sqli->escape_string(mb_substr($nick,0,50));
+
+        $contrasena=mb_substr(sha1($contrasena),0,64);
+
+        $consulta = "SELECT * 
+                    FROM acl_usuarios
+                    WHERE nick = '$nick' AND contrasenia = '$contrasena'";
+
+        $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+        return ($resul === null)?false:true;
+
     }
 
 
@@ -282,7 +339,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
 
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         $resul = $this->getPermisos($codUsuario);
@@ -303,6 +360,18 @@ class ACLBD extends ACLBase{
     function getPermisos(int $codUsuario):array|false
     {
 
+        if (!$this->_hayConeccion) {
+            return false;
+        }
+
+        if (!$this->existeCodUsuario($codUsuario)) {
+            return false;
+        }
+
+        $role = $this->getUsuarioRole($codUsuario);
+
+        return $this->getPermisosRole($role);
+
     }
 
     /**
@@ -316,7 +385,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
 
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
             
         
@@ -343,7 +412,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
             
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
         
         $consulta = "SELECT borrado FROM acl_usuarios ".
@@ -365,6 +434,20 @@ class ACLBD extends ACLBase{
      */
     function getUsuarioRole(int $codUsuario):int|false
     {
+
+        if (!$this->_hayConeccion)
+            return false;
+
+        if ($this->existeCodUsuario($codUsuario)=== false)
+            return false;    
+            
+        
+        $consulta = "SELECT cod_acl_role FROM acl_usuarios ".
+                    "    WHERE cod_acl_usuario = $codUsuario";
+
+        $resul = $this->_sqli->query($consulta)->fetch_assoc();
+
+        return (is_null($resul)? false : intval($resul["cod_acl_role"]));
 
     }
 
@@ -403,7 +486,7 @@ class ACLBD extends ACLBase{
         if (!$this->_hayConeccion)
             return false;
             
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         //usando md5
@@ -435,7 +518,7 @@ class ACLBD extends ACLBase{
     {
         if (!$this->_hayConeccion)
             return false;
-        if ($this->existeCodigoUsuario($codUsuario)=== false)
+        if ($this->existeCodUsuario($codUsuario)=== false)
             return false;    
 
         $borrado=$borrado?"1":"0";
@@ -456,6 +539,21 @@ class ACLBD extends ACLBase{
     function setUsuarioRole(int $codUsuario, int $role):bool
     {
 
+        if (!$this->_hayConeccion)
+            return false;
+
+        if ($this->existeCodUsuario($codUsuario)=== false)
+            return false;
+
+        if (!$this->existeRole($role)) {
+            return false;
+        }
+
+        $consulta = "UPDATE acl_usuarios SET cod_acl_role = $role ".
+                    "    WHERE cod_acl_usuario  = $codUsuario";
+        
+        return $this->_sqli->query($consulta);
+
     }
 
 
@@ -468,7 +566,7 @@ class ACLBD extends ACLBase{
     function dameUsuarios():array
     {
         if (!$this->_hayConeccion)
-            return false;
+            return [];
 
         
         $consulta = "SELECT cod_acl_usuario, nick ".
@@ -492,6 +590,22 @@ class ACLBD extends ACLBase{
      */
     function dameRoles():array
     {
+
+        if (!$this->_hayConeccion)
+            return [];
+
+        
+        $consulta = "SELECT cod_acl_role, nombre ".
+                    "      from acl_roles ".
+                    "ORDER BY cod_acl_role";
+
+        $datos = $this->_sqli->query($consulta);
+        $res = [];
+
+        while($fila=$datos->fetch_assoc())
+            $res[(int)$fila["cod_acl_role"]]=$fila["nombre"];
+        
+        return $res;
  
     }
 
