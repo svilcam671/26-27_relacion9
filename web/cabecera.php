@@ -37,6 +37,7 @@ include(RUTABASE."/aplicacion/plantilla/plantilla.php");
 
 //creo todos los objetos que necesita mi aplicación
 
+
 // iniciamos la session para tener el array con los datos de la sesion, id y demas
 session_start();
 
