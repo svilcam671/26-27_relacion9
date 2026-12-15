@@ -34,14 +34,26 @@ spl_autoload_register(function ($clase){
 });
 
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
+include(RUTABASE."/aplicacion/config/acceso_bd.php");
+include(RUTABASE."/scripts/librerias/validacion.php");
 
 //creo todos los objetos que necesita mi aplicación
+
+mysqli_report(MYSQLI_REPORT_OFF);
 
 // iniciamos la session para tener el array con los datos de la sesion, id y demas
 session_start();
 
 // creo una instancia de acl array y acceso para las validaciones de usuarios
-$acl = new ACLArray();
+//$acl = new ACLArray();
+$acl = new ACLBD($bdservidor, $bdusuario, $bdcontrasena, $bd);
+
+if (count($acl->dameRoles())===0) {
+    $acl->anadirRole("normales", [1 => true]);
+    $acl->anadirRole("administradores", [1 => true, 2 => true, 3 => true]);
+    $acl->anadirUsuario("Sergio", "sergio", "usuario", $acl->getCodRole("administradores"));
+}
+
 $acceso = new Acceso();
 
 // array asociativo con los colores de fondo

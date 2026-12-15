@@ -22,10 +22,10 @@ $barra=[
 $_SESSION["paginaActual"] = "/index.php";
 
 //dibuja la plantilla de la vista
-inicioCabecera("Relacion 8 Sesiones");
+inicioCabecera("Relacion 9 BD");
 cabecera();
 finCabecera();
-inicioCuerpo("Relacion 8 Sesiones", $barra );
+inicioCuerpo("Relacion 9 BD", $barra );
 cuerpo();  //llamo a la vista
 finCuerpo();
 // **********************************************************
