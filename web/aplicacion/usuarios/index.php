@@ -2,6 +2,7 @@
 
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
+include_once(dirname(__FILE__) . "/../../scripts/librerias/validacion.php");
 //controlador
 $barra = [
     [
@@ -102,8 +103,8 @@ function cuerpo(array $datos)
                     <td><?php echo formatearFechaBD($usuario["fecha_nacimiento"]) ?></td>
                     <td><?php echo htmlspecialchars($usuario["provincia"]) ?></td>
                     <td><?php echo $usuario["borrado"] ? "Si" : "No" ?></td>
-                    <td><?php echo htmlspecialchars($usuario["foto"]) ?></td>
-
+                    <td> <img src="/imagenes/fotos/<?php echo $usuario["foto"]?$usuario["foto"]:"nofoto.png" ?>" alt="Foto <?php echo $usuario["foto"]?"de ".htmlspecialchars($usuario["nick"]):"por defecto" ?>" width="60"> </td>
+                    <td></td>
                 </tr>
             <?php
 
