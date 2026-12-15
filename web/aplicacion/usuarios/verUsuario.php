@@ -58,7 +58,7 @@ if (!$consulta) {
     exit;
 }
 
-// guardo la direccion de la pagina visitada 
+// guardo la direccion de la pagina visitada
 $_SESSION["paginaActual"] = "/aplicacion/usuarios/verUsuario.php?id=$id";
 
 // obtener la fila
@@ -68,6 +68,7 @@ if (!$fila) {
     exit;
 }
 
+// saco el rol de la acl con el nick
 $codAcl = $acl->getCodUsuario($fila["nick"]);
 $codRole = $acl->getUsuarioRole($codAcl);
 $roles = $acl->dameRoles();
@@ -80,7 +81,7 @@ $permiso3 = $acceso->puedePermiso(3);
 inicioCabecera("Relacion 9 verUsuario");
 cabecera();
 finCabecera();
-inicioCuerpo("Relacion 9 verUsuario ", $barra);
+inicioCuerpo("Relacion 9 verUsuario", $barra);
 cuerpo($fila, $permiso3); //llamo a la vista
 finCuerpo();
 // **********************************************************
@@ -109,6 +110,9 @@ function cuerpo(array $fila, bool $permiso3)
         <label for="poblacion">Poblacion:</label>
         <input id="poblacion" name="poblacion" type="text" value="<?= htmlspecialchars($fila["poblacion"]) ?>" readonly>
         <br>
+        <label for="provincia">Provincia:</label>
+        <input id="provincia" name="provincia" type="text" value="<?= htmlspecialchars($fila["provincia"]) ?>" readonly>
+        <br>
         <label for="cp">Código postal:</label>
         <input id="cp" name="cp" type="text" value="<?= htmlspecialchars($fila["cp"]) ?>" readonly>
         <br>
@@ -116,12 +120,28 @@ function cuerpo(array $fila, bool $permiso3)
         <input id="fecha" name="fecha" type="text" value="<?= formatearFechaBD($fila["fecha_nacimiento"]) ?>" readonly>
         <br>
         <label for="rol">Rol:</label>
-        <input id="rol" name="rol" type="text" value="<?= $fila["rol"] ?>" readonly>
+        <input id="rol" name="rol" type="text" value="<?= htmlspecialchars($fila["rol"]) ?>" readonly>
         <br>
-        <label for="foto">Foto:</label>
+        <label for="borrado">Borrado:</label>
+        <input id="borrado" name="borrado" type="text" value="<?= $fila["borrado"] ? "Si" : "No" ?>" readonly>
+        <br>
+        <label>Foto:</label>
+        <br>
         <img src="/imagenes/fotos/<?php echo $fila["foto"]?$fila["foto"]:"nofoto.png" ?>" alt="Foto <?php echo $fila["foto"]?"de ".htmlspecialchars($fila["nick"]):"por defecto" ?>" width="100">
-
     </form>
+
+    <br>
+
+    <?php
+    // si tiene permiso 3 muestro modificar y borrar
+    if ($permiso3) {
+    ?>
+        <a href="modificarUsuario.php?id=<?= $fila["cod_usuario"] ?>"><img src="/imagenes/24x24/modificar.png" alt="modificar"> Modificar Usuario</a>
+        <a href="borrarUsuario.php?id=<?= $fila["cod_usuario"] ?>"><img src="/imagenes/24x24/borrar.png" alt="borrar"> Borrar Usuario</a>
+    <?php
+    }
+    ?>
+    <a href="index.php">Volver a usuarios</a>
 
 <?php
 }
