@@ -87,6 +87,26 @@ function validaFecha(string &$var, string $defecto):bool {
     return $correcto;
 }
 
+function formatearFechaBD(string $fecha):string|bool {
+
+    $partes = explode("-", $fecha);
+
+    if (count($partes) === 3) {
+
+        $fec = $partes[2]."/".$partes[1]."/".$partes[0];
+
+        if (validaFecha($fec, "01/01/2000")) {
+
+            return $fec;
+
+        }
+
+    }
+
+    return false;
+
+}
+
 /**
  * Funcion para validar una hora en formato HH:mm:ss mediante una expresion regular. En caso de ser una hora valida se devuelve saneada en la variable pasada por referencia y un true.
  * En caso contrario se devuelve una hora por defecto en la variable y false.

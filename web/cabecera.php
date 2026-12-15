@@ -34,7 +34,7 @@ spl_autoload_register(function ($clase){
 });
 
 include(RUTABASE."/aplicacion/plantilla/plantilla.php");
-include_once(RUTABASE."/aplicacion/config/acceso_bd.php");
+include(RUTABASE."/aplicacion/config/acceso_bd.php");
 
 //creo todos los objetos que necesita mi aplicación
 
@@ -50,6 +50,7 @@ $acl = new ACLBD($bdservidor, $bdusuario, $bdcontrasena, $bd);
 if (count($acl->dameRoles())===0) {
     $acl->anadirRole("normales", [1 => true]);
     $acl->anadirRole("administradores", [1 => true, 2 => true, 3 => true]);
+    $acl->anadirUsuario("Sergio", "sergio", "usuario", $acl->getCodRole("administradores"));
 }
 
 $acceso = new Acceso();

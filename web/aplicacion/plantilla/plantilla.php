@@ -93,6 +93,7 @@ function inicioCuerpo(string $cabecera, array $ubicacion = [])
                             ?> 
                                 <li><a href="/aplicacion/personalizar/index.php">Index R8</a></li>
                                 <li><a href="/aplicacion/texto/verTextos.php">Textos</a></li>
+                                <li><a href="/aplicacion/usuarios/index.php">Index R9</a></li>
                             
                             <?php
 
