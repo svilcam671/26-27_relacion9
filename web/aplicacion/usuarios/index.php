@@ -2,7 +2,6 @@
 
 include_once(dirname(__FILE__) . "/../../cabecera.php");
 include_once(dirname(__FILE__) . "/../config/acceso_bd.php");
-include_once(dirname(__FILE__) . "/../../scripts/librerias/validacion.php");
 //controlador
 $barra = [
     [
@@ -53,7 +52,32 @@ $datos["usuarios"] = [];
 
 while ($fila = $resultado->fetch_assoc()) {
 
+    $fila["enlace"] = "<a href='verUsuario.php?id={$fila['cod_usuario']}'>" .
+                            "<img src='/imagenes/24x24/ver.png' alt='ver'>" .
+                        "</a>";
+                
+    if ($acceso->puedePermiso(3)) {
+
+        $fila["enlace"] .= "<a href='modificarUsuario.php?id={$fila['cod_usuario']}'>" .
+                                "<img src='/imagenes/24x24/modificar.png' alt='modificar'>" .
+                            "</a>".
+                            "<a href='borrarUsuario.php?id={$fila['cod_usuario']}'>" .
+                                "<img src='/imagenes/24x24/borrar.png' alt='borrar'>" .
+                            "</a>";
+    }
+
+
     $datos["usuarios"][$fila["cod_usuario"]] = $fila;
+}
+
+$datos["nuevo"] = "";
+
+if ($acceso->puedePermiso(3)) {
+
+    $datos["nuevo"] = "<a href='nuevoUsuario.php'>" .
+                            "<img src='/imagenes/24x24/nuevo.png' alt='nuevo'> Añadir Usuario" .
+                        "</a>";
+
 }
 
 //dibuja la plantilla de la vista
@@ -104,15 +128,16 @@ function cuerpo(array $datos)
                     <td><?php echo htmlspecialchars($usuario["provincia"]) ?></td>
                     <td><?php echo $usuario["borrado"] ? "Si" : "No" ?></td>
                     <td> <img src="/imagenes/fotos/<?php echo $usuario["foto"]?$usuario["foto"]:"nofoto.png" ?>" alt="Foto <?php echo $usuario["foto"]?"de ".htmlspecialchars($usuario["nick"]):"por defecto" ?>" width="60"> </td>
-                    <td></td>
+                    <td> <?php echo $usuario["enlace"] ?> </td>
                 </tr>
             <?php
-
             }
 
             ?>
         </tbody>
     </table>
+
+    <?php echo $datos["nuevo"]; ?>
 
 <?php
 }
